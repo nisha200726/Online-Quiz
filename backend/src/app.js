@@ -10,13 +10,27 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware'
 
 const app = express();
 
+// Trust Vercel / reverse-proxy headers so express-rate-limit identifies clients accurately
+app.set('trust proxy', 1);
+
 app.use(helmet());
 
-const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim());
+const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim()).filter(Boolean);
+if (process.env.VERCEL_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.endsWith('.vercel.app')
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'));

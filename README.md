@@ -141,3 +141,25 @@ npm test
 ```
 
 This runs the automated integration suite (`tests/api.test.js`) against a dedicated test database (`assessiq_exam_test`) verifying authentication, answer protection, server-authoritative timers, atomic double-submission prevention, timeout auto-submission, history isolation, and admin RBAC.
+
+---
+
+## Deploying as a Single Project on Vercel
+
+This repository is pre-configured for **single-project Vercel deployment** using root [`vercel.json`](vercel.json), root [`package.json`](package.json), and [`api/index.js`](api/index.js):
+
+1. Create a cloud MongoDB database on **MongoDB Atlas** and copy your connection string (`MONGODB_URI`).
+2. In **Vercel**, import the repository with **Root Directory = `.` (repository root)**.
+3. Add these **Environment Variables** in Vercel Project Settings:
+   - `MONGODB_URI`: Your MongoDB Atlas connection string
+   - `JWT_SECRET`: A strong random 64+ character secret
+   - `PASSING_PERCENTAGE`: `60` (optional)
+   - `TEST_DURATION_SECONDS`: `600` (optional)
+   - `QUESTIONS_PER_TEST`: `10` (optional)
+4. Click **Deploy**. Vercel builds `frontend/dist` for `/` and deploys Express as `/api/*` on the same domain.
+5. Create your first admin account against the production database from your local terminal:
+   ```bash
+   cd backend
+   $env:MONGODB_URI="your_mongodb_atlas_uri"
+   npm run create-admin -- "Admin Name" "admin@example.com" "StrongAdminPass@123"
+   ```
