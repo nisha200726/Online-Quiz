@@ -146,7 +146,7 @@ This runs the automated integration suite (`tests/api.test.js`) against a dedica
 
 ## Deploying as a Single Project on Vercel
 
-This repository is pre-configured for **single-project Vercel deployment** using root [`vercel.json`](vercel.json), root [`package.json`](package.json), and [`api/index.js`](api/index.js):
+This repository is pre-configured for **single-project Vercel Services deployment** using [`vercel.json`](vercel.json), [`backend/index.js`](backend/index.js), and [`frontend/vercel.json`](frontend/vercel.json):
 
 1. Create a cloud MongoDB database on **MongoDB Atlas** and copy your connection string (`MONGODB_URI`).
 2. In **Vercel**, import the repository with **Root Directory = `.` (repository root)**.

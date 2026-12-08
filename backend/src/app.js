@@ -3,6 +3,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const env = require('./config/env');
+const connectDB = require('./config/db');
+const { seedQuestionsIfEmpty } = require('./utils/seedQuestions');
 const authRoutes = require('./routes/authRoutes');
 const testRoutes = require('./routes/testRoutes');
 const adminRoutes = require('./routes/adminRoutes');
@@ -54,6 +56,26 @@ if (env.nodeEnv !== 'test') {
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Ensure MongoDB connection and initial seed on serverless cold starts
+app.use(async (_req, _res, next) => {
+  if (env.nodeEnv === 'test') {
+    return next();
+  }
+  try {
+    await connectDB();
+    if (!globalThis.__assessiqSeededPromise) {
+      globalThis.__assessiqSeededPromise = seedQuestionsIfEmpty().catch((err) => {
+        globalThis.__assessiqSeededPromise = null;
+        console.error('[Seed Error]', err.message);
+      });
+    }
+    await globalThis.__assessiqSeededPromise;
+    return next();
+  } catch (err) {
+    return next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
